@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprint Calendar Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-primary: #58a6ff;
+            --accent-hover: #79c0ff;
+            --success: #238636;
+            --success-hover: #2ea043;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .controls {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.625rem 0.75rem;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        .checkbox-group {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 1.125rem;
+            height: 1.125rem;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--success-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--accent-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .quarters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .quarter {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .quarter-header {
+            background-color: var(--bg-tertiary);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .quarter-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .quarter-header .date-range {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .sprint-list {
+            padding: 0.75rem;
+        }
+
+        .sprint-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.625rem 0.875rem;
+            margin-bottom: 0.375rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .sprint-item:hover {
+            background-color: #30363d;
+        }
+
+        .sprint-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .sprint-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .sprint-dates {
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem 0.75rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 Sprint Calendar Generator</h1>
+        
+        <div class="controls">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="sprintLength">Sprint Length (weeks)</label>
+                    <input type="number" id="sprintLength" min="1" max="52" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="startDay">Day Sprint Starts</label>
+                    <select id="startDay">
+                        <option value="0">Sunday</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3" selected>Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="year">Year</label>
+                    <input type="number" id="year" min="2000" max="2100" value="2026">
+                </div>
+                <div class="form-group">
+                    <label for="startingWeek">Starting Week</label>
+                    <input type="number" id="startingWeek" min="-1" max="3" value="1" title="-1=last week of Dec, 1-3=weeks of the year">
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="fiscalYear" onchange="toggleFiscalYear()">
+                    <label for="fiscalYear">Fiscal Year</label>
+                </div>
+                <div class="form-group hidden" id="startingQuarterGroup">
+                    <label for="startingQuarter">Starting Quarter</label>
+                    <select id="startingQuarter">
+                        <option value="1" selected>Q1</option>
+                        <option value="2">Q2</option>
+                        <option value="3">Q3</option>
+                        <option value="4">Q4</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="generateCalendar()">Generate Calendar</button>
+                <button class="btn" onclick="exportCalendar()">Export as TXT</button>
+            </div>
+        </div>
+
+        <div id="calendarOutput" class="quarters"></div>
+    </div>
+
+    <script>
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const monthAbbrevs = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        
+        let currentSprints = [];
+        let currentQuarters = [];
+
+        function toggleFiscalYear() {
+            const isFiscal = document.getElementById('fiscalYear').checked;
+            const startingQuarterGroup = document.getElementById('startingQuarterGroup');
+            
+            if (isFiscal) {
+                startingQuarterGroup.classList.remove('hidden');
+            } else {
+                startingQuarterGroup.classList.add('hidden');
+            }
+            
+            generateCalendar();
+        }
+
+        function getFirstDayOfYear(year, dayOfWeek, startingWeek) {
+            let startDate;
+            
+            if (startingWeek === -1) {
+                // Last week of December (previous year)
+                const dec31 = new Date(year - 1, 11, 31);
+                const daysFromTarget = (dec31.getDay() - dayOfWeek + 7) % 7;
+                startDate = new Date(year - 1, 11, 31 - daysFromTarget);
+            } else if (startingWeek === 1) {
+                // First week of January
+                const jan1 = new Date(year, 0, 1);
+                const daysUntil = (dayOfWeek - jan1.getDay() + 7) % 7;
+                startDate = new Date(year, 0, 1 + daysUntil);
+            } else if (startingWeek === 2) {
+                // Second week of January
+                const jan1 = new Date(year, 0, 1);
+                const daysUntil = (dayOfWeek - jan1.getDay() + 7) % 7;
+                startDate = new Date(year, 0, 8 + daysUntil);
+            } else if (startingWeek === 3) {
+                // Third week of January
+                const jan1 = new Date(year, 0, 1);
+                const daysUntil = (dayOfWeek - jan1.getDay() + 7) % 7;
+                startDate = new Date(year, 0, 15 + daysUntil);
+            }
+            
+            return startDate;
+        }
+
+        function formatDate(date) {
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function formatDateFull(date) {
+            return `${monthNames[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        }
+
+        function formatDateRange(start, end) {
+            return `${monthAbbrevs[start.getMonth()]}-${monthAbbrevs[end.getMonth()]}`;
+        }
+
+        function addDays(date, days) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        function getFiscalQuarter(calendarQuarter, startingQuarter) {
+            // Map calendar quarter to fiscal quarter based on starting quarter
+            const offset = startingQuarter - 1;
+            let fiscalQuarter = calendarQuarter - offset;
+            if (fiscalQuarter <= 0) fiscalQuarter += 4;
+            return fiscalQuarter;
+        }
+
+        function getFiscalYearAbbrev(year, calendarQuarter, startingQuarter, fiscalQuarter) {
+            // Determine fiscal year abbreviation
+            // If fiscal quarter is less than calendar quarter, we've crossed into next fiscal year
+            let fyYear = year;
+            if (fiscalQuarter < calendarQuarter) {
+                fyYear = year + 1;
+            } else if (startingQuarter > 1 && calendarQuarter < startingQuarter) {
+                // If starting quarter is not Q1 and we're in a calendar quarter before it,
+                // we're still in the previous fiscal year
+                fyYear = year - 1;
+            }
+            return String(fyYear).slice(-2);
+        }
+
+        function generateSprints(year, sprintLengthWeeks, startDayOfWeek, startingWeek) {
+            const sprints = [];
+            let sprintNum = 1;
+            let currentStart = getFirstDayOfYear(year, startDayOfWeek, startingWeek);
+            const yearEnd = new Date(year, 11, 31);
+            const yearStart = new Date(year, 0, 1);
+            
+            // Generate sprints but only include those that START in the current year
+            // This ensures sprint 26.01 is always the first sprint starting in the year
+            while (currentStart <= yearEnd) {
+                const sprintEnd = addDays(currentStart, (sprintLengthWeeks * 7) - 1);
+                
+                // Only include sprints that START in the current year
+                // This means a sprint starting Dec 31 (previous year) is excluded
+                // Even if it ends in the current year
+                if (currentStart >= yearStart) {
+                    const calendarQuarter = Math.floor(currentStart.getMonth() / 3) + 1;
+                    
+                    sprints.push({
+                        number: sprintNum,
+                        start: new Date(currentStart),
+                        end: sprintEnd > yearEnd ? yearEnd : sprintEnd,
+                        quarter: calendarQuarter
+                    });
+                    sprintNum++;
+                }
+                
+                currentStart = addDays(currentStart, sprintLengthWeeks * 7);
+            }
+            
+            return sprints;
+        }
+
+        function generateCalendar() {
+            const year = parseInt(document.getElementById('year').value);
+            const sprintLength = parseInt(document.getElementById('sprintLength').value);
+            const startDay = parseInt(document.getElementById('startDay').value);
+            const startingWeek = parseInt(document.getElementById('startingWeek').value);
+            const isFiscal = document.getElementById('fiscalYear').checked;
+            const startingQuarter = parseInt(document.getElementById('startingQuarter').value);
+            
+            currentSprints = generateSprints(year, sprintLength, startDay, startingWeek);
+            currentQuarters = [];
+            
+            const output = document.getElementById('calendarOutput');
+            output.innerHTML = '';
+            
+            if (currentSprints.length === 0) {
+                output.innerHTML = '<div class="empty-state">No sprints to display</div>';
+                return;
+            }
+            
+            // Group sprints by calendar quarter
+            const quarters = [[], [], [], []];
+            currentSprints.forEach(sprint => {
+                quarters[sprint.quarter - 1].push(sprint);
+            });
+            
+            // Reorder quarters for fiscal year display if needed
+            let displayOrder = [0, 1, 2, 3];
+            if (isFiscal) {
+                // Reorder based on starting quarter
+                displayOrder = [];
+                for (let i = 0; i < 4; i++) {
+                    let q = (startingQuarter - 1 + i) % 4;
+                    displayOrder.push(q);
+                }
+            }
+            
+            displayOrder.forEach((quarterIndex, displayIndex) => {
+                const quarterSprints = quarters[quarterIndex];
+                if (quarterSprints.length === 0) return;
+                
+                const calendarQuarter = quarterIndex + 1;
+                const qStart = quarterSprints[0].start;
+                const qEnd = quarterSprints[quarterSprints.length - 1].end;
+                
+                let quarterTitle, quarterLabel;
+                
+                if (isFiscal) {
+                    const fiscalQuarter = displayIndex + 1;
+                    const fyAbbrev = getFiscalYearAbbrev(year, calendarQuarter, startingQuarter, fiscalQuarter);
+                    quarterTitle = `FY${fyAbbrev}.Q${fiscalQuarter}`;
+                    quarterLabel = `(${formatDateRange(qStart, qEnd)})`;
+                } else {
+                    quarterTitle = `Q${calendarQuarter}`;
+                    quarterLabel = `(${monthNames[quarterIndex * 3]}-${monthNames[quarterIndex * 3 + 2]})`;
+                }
+                
+                // Store quarter info for export
+                currentQuarters.push({
+                    calendarQuarter: calendarQuarter,
+                    fiscalQuarter: isFiscal ? displayIndex + 1 : null,
+                    fiscalYearAbbrev: isFiscal ? getFiscalYearAbbrev(year, calendarQuarter, startingQuarter, displayIndex + 1) : null,
+                    isFiscal: isFiscal,
+                    sprints: quarterSprints,
+                    title: quarterTitle,
+                    label: quarterLabel
+                });
+                
+                const quarterDiv = document.createElement('div');
+                quarterDiv.className = 'quarter';
+                
+                quarterDiv.innerHTML = `
+                    <div class="quarter-header">
+                        <h2>${quarterTitle} ${quarterLabel}</h2>
+                        <div class="date-range">${formatDateFull(qStart)} - ${formatDateFull(qEnd)}</div>
+                    </div>
+                    <div class="sprint-list">
+                        ${quarterSprints.map(sprint => `
+                            <div class="sprint-item">
+                                <span class="sprint-name">${String(year).slice(-2)}.${String(sprint.number).padStart(2, '0')}</span>
+                                <span class="sprint-dates">${formatDate(sprint.start)} - ${formatDate(sprint.end)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                output.appendChild(quarterDiv);
+            });
+        }
+
+        function exportCalendar() {
+            if (currentSprints.length === 0) {
+                alert('Please generate the calendar first!');
+                return;
+            }
+            
+            const year = document.getElementById('year').value;
+            const isFiscal = document.getElementById('fiscalYear').checked;
+            
+            let content = `${year} Sprint Calendar`;
+            if (isFiscal) {
+                content += ' (Fiscal Year)';
+            }
+            content += `\nGenerated: ${new Date().toLocaleDateString()}\n`;
+            content += `${'='.repeat(40)}\n\n`;
+            
+            currentQuarters.forEach(quarter => {
+                if (quarter.sprints.length === 0) return;
+                
+                if (isFiscal) {
+                    content += `${quarter.title} ${quarter.label}\n`;
+                } else {
+                    content += `Q${quarter.calendarQuarter} (${monthNames[(quarter.calendarQuarter - 1) * 3]}-${monthNames[(quarter.calendarQuarter - 1) * 3 + 2]})\n`;
+                }
+                content += `${'-'.repeat(30)}\n`;
+                
+                quarter.sprints.forEach(sprint => {
+                    content += `${String(year).slice(-2)}.${String(sprint.number).padStart(2, '0')} (${formatDate(sprint.start)} - ${formatDate(sprint.end)})\n`;
+                });
+                
+                content += '\n';
+            });
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${year}_sprint_calendar.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Generate on load
+        document.addEventListener('DOMContentLoaded', generateCalendar);
+    </script>
+</body>
+</html>
