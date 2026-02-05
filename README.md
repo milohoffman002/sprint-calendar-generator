@@ -2,6 +2,11 @@
 
 A minimalist web tool for generating agile sprint calendars. Plan your entire year of sprints with customizable start days, sprint lengths, and fiscal year alignment.
 
+## Generate Now
+
+Open [`index.html`](https://milohoffman002.github.io/sprint-calendar-generator/) in your browser to start generating a year of sprints!
+
+
 ## Why
 
 Agile teams need clear sprint boundaries for planning. This tool generates a complete annual sprint calendar organized by quarters — no spreadsheets, no manual date counting. Just set your parameters and get a clean, exportable sprint schedule.
@@ -18,19 +23,6 @@ Agile teams need clear sprint boundaries for planning. This tool generates a com
 - **Quarter Organization** — Sprints grouped by Q1, Q2, Q3, Q4 (calendar or fiscal)
 - **Export to TXT** — Download your sprint calendar as a text file
 - **Instant Generation** — Calendar updates in real-time as you adjust settings
-
-## Quick Start
-
-**Option 1: Open directly**
-```bash
-open index.html
-```
-
-**Option 2: Serve locally**
-```bash
-npx serve .
-# Then open http://localhost:3000
-```
 
 ## Usage
 
